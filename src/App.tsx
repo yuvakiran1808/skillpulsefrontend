@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Briefcase, Users, Sparkles, LogOut } from "lucide-react";
+import { Briefcase, Users, Sparkles, LogOut, ClipboardList } from "lucide-react";
 import Onboarding from "./components/Onboarding";
 import JobBoard from "./components/JobBoard";
 import Workspace from "./components/Workspace";
+import MyTests from "./components/MyTests";
 import RecruiterPanel from "./components/RecruiterPanel";
 import ScorecardModal from "./components/ScorecardModal";
 import {
@@ -14,7 +15,7 @@ import {
   type Scorecard,
 } from "./api";
 
-type View = "onboarding" | "jobs" | "workspace" | "recruiter";
+type View = "onboarding" | "jobs" | "my-tests" | "workspace" | "recruiter";
 
 export default function App() {
   const [view, setView] = useState<View>("onboarding");
@@ -56,7 +57,6 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#090d16] text-slate-100">
-      {/* Top Navbar */}
       <header className="h-16 border-b border-slate-800 bg-slate-950/80 backdrop-blur px-6 flex items-center justify-between sticky top-0 z-40">
         <button
           onClick={() =>
@@ -65,21 +65,33 @@ export default function App() {
           className="flex items-center gap-2 font-bold text-lg text-white"
         >
           <Sparkles className="w-5 h-5 text-indigo-400" />
-          Skill <span className="text-indigo-400">Pulse</span>
+          Skill<span className="text-indigo-400">Pulse</span>
         </button>
 
         <nav className="flex items-center gap-2">
           {user?.role === "candidate" && (
-            <button
-              onClick={() => setView("jobs")}
-              className={`flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg transition ${
-                view === "jobs"
-                  ? "bg-indigo-600 text-white"
-                  : "text-slate-300 hover:bg-slate-800"
-              }`}
-            >
-              <Briefcase className="w-3.5 h-3.5" /> Jobs
-            </button>
+            <>
+              <button
+                onClick={() => setView("jobs")}
+                className={`flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg transition ${
+                  view === "jobs"
+                    ? "bg-indigo-600 text-white"
+                    : "text-slate-300 hover:bg-slate-800"
+                }`}
+              >
+                <Briefcase className="w-3.5 h-3.5" /> Jobs
+              </button>
+              <button
+                onClick={() => setView("my-tests")}
+                className={`flex items-center gap-1.5 text-xs px-3 py-2 rounded-lg transition ${
+                  view === "my-tests"
+                    ? "bg-indigo-600 text-white"
+                    : "text-slate-300 hover:bg-slate-800"
+                }`}
+              >
+                <ClipboardList className="w-3.5 h-3.5" /> My Tests
+              </button>
+            </>
           )}
           {user?.role === "recruiter" && (
             <button
@@ -105,7 +117,6 @@ export default function App() {
         </nav>
       </header>
 
-      {/* Main Content */}
       {view === "onboarding" && (
         <Onboarding
           onComplete={(savedUser) => {
@@ -119,6 +130,16 @@ export default function App() {
         <JobBoard
           user={user}
           onStartExam={(exam, job) => {
+            setActiveExam({ exam, job });
+            setView("workspace");
+          }}
+        />
+      )}
+
+      {view === "my-tests" && user?.role === "candidate" && (
+        <MyTests
+          candidateName={user.name}
+          onResume={(exam, job) => {
             setActiveExam({ exam, job });
             setView("workspace");
           }}
@@ -142,7 +163,7 @@ export default function App() {
           jobTitle={activeExam.job.title}
           onClose={() => {
             setLatestScorecard(null);
-            setView(user.role === "recruiter" ? "recruiter" : "jobs");
+            setView(user.role === "recruiter" ? "recruiter" : "my-tests");
           }}
         />
       )}

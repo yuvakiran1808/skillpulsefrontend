@@ -49,7 +49,7 @@ export default function Onboarding({ onComplete }: Props) {
         </div>
 
         <h1 className="text-3xl font-bold text-white mb-2">
-          Welcome to <span className="text-indigo-400">SkillPulse AI</span>
+          Welcome to <span className="text-indigo-400">SkillPulse</span>
         </h1>
         <p className="text-slate-400 text-sm mb-6">
           {accountRole === "candidate"

@@ -16,7 +16,6 @@ export default function RecruiterPanel() {
     candidate: RecruiterCandidate;
   } | null>(null);
 
-  // Filters
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [verdictFilter, setVerdictFilter] = useState("all");
@@ -122,7 +121,6 @@ export default function RecruiterPanel() {
       {/* Filters Bar */}
       <div className="mb-4 rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
-          {/* Search */}
           <div className="relative lg:col-span-2">
             <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
             <input
@@ -133,7 +131,6 @@ export default function RecruiterPanel() {
             />
           </div>
 
-          {/* Status */}
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -144,7 +141,6 @@ export default function RecruiterPanel() {
             <option value="in_progress">In Progress</option>
           </select>
 
-          {/* Verdict */}
           <select
             value={verdictFilter}
             onChange={(e) => setVerdictFilter(e.target.value)}
@@ -158,7 +154,6 @@ export default function RecruiterPanel() {
             <option value="Pending">Pending</option>
           </select>
 
-          {/* Language */}
           <select
             value={languageFilter}
             onChange={(e) => setLanguageFilter(e.target.value)}
@@ -172,7 +167,6 @@ export default function RecruiterPanel() {
             ))}
           </select>
 
-          {/* Sort */}
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as "newest" | "score_desc" | "exp_desc")}

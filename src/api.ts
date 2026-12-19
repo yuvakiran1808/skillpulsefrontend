@@ -35,6 +35,20 @@ export interface ExamSession {
   status: string;
 }
 
+export interface CandidateExamSummary {
+  exam_id: string;
+  job_id: string;
+  job_title: string;
+  company: string;
+  location: string;
+  language: string;
+  status: string;
+  turns_count: number;
+  overall_score: number | null;
+  recommendation: string;
+  created_at: string;
+}
+
 export interface RunResult {
   stdout: string;
   stderr: string;
@@ -165,6 +179,44 @@ export async function runCode(
     body: JSON.stringify({ exam_id, files, entrypoint }),
   });
   if (!res.ok) throw new Error("Failed to run code");
+  return res.json();
+}
+
+// ---------- Candidate's Own Tests ----------
+export async function fetchMyExams(): Promise<CandidateExamSummary[]> {
+  const res = await fetch(`${API_BASE}/api/my-exams`, {
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error("Failed to fetch your exams");
+  return res.json();
+}
+
+export async function resumeExam(
+  exam_id: string
+): Promise<{ exam: ExamSession; job: Job }> {
+  const res = await fetch(`${API_BASE}/api/exams/${exam_id}/resume`, {
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error("Failed to resume exam");
+  return res.json();
+}
+
+export async function markExamComplete(
+  exam_id: string
+): Promise<{ exam_id: string; status: string }> {
+  const res = await fetch(`${API_BASE}/api/exams/${exam_id}/complete`, {
+    method: "POST",
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error("Failed to mark exam as complete");
+  return res.json();
+}
+
+export async function fetchMyScorecard(exam_id: string): Promise<Scorecard> {
+  const res = await fetch(`${API_BASE}/api/my-exams/${exam_id}/scorecard`, {
+    headers: authHeaders(),
+  });
+  if (!res.ok) throw new Error("Scorecard not ready yet");
   return res.json();
 }
 

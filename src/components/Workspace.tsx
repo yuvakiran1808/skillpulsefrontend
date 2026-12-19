@@ -59,11 +59,17 @@ const getLanguageFromFilename = (filename: string): string => {
 };
 
 export default function Workspace({ exam, job, onScorecardReady }: Props) {
-  const [files, setFiles] = useState<Record<string, string>>(exam.starter_files);
+  const [files, setFiles] = useState<Record<string, string>>(
+    Object.keys(exam.current_files || {}).length > 0
+      ? exam.current_files
+      : exam.starter_files
+  );
   const fileNames = Object.keys(files);
   const [activeFile, setActiveFile] = useState<string>(fileNames[0] || exam.entrypoint);
 
-  const [terminalOutput, setTerminalOutput] = useState<string>("$ Ready to run. Click 'Run Code' to execute.");
+  const [terminalOutput, setTerminalOutput] = useState<string>(
+    exam.last_terminal_output || "$ Ready to run. Click 'Run Code' to execute."
+  );
   const [running, setRunning] = useState(false);
 
   const [messages, setMessages] = useState<ChatMsg[]>([]);
@@ -107,7 +113,7 @@ export default function Workspace({ exam, job, onScorecardReady }: Props) {
       ]);
       setInterviewStarted(true);
 
-      // Speak response with ElevenLabs
+      // Speak response with ElevenLabs (falls back to browser TTS)
       await playElevenLabsTTS(turn.spoken_response);
 
       if (turn.should_end) {
@@ -162,7 +168,9 @@ export default function Workspace({ exam, job, onScorecardReady }: Props) {
         {/* Task Banner */}
         <div className="bg-slate-900/90 border-b border-slate-800 px-4 py-2.5 flex items-center justify-between gap-4">
           <div className="min-w-0">
-            <span className="text-xs font-semibold text-indigo-400 uppercase">{job.title} • {exam.language}</span>
+            <span className="text-xs font-semibold text-indigo-400 uppercase">
+              {job.title} • {exam.language}
+            </span>
             <p className="text-xs text-slate-300 truncate">{exam.task_instructions}</p>
           </div>
           <button
